@@ -1,8 +1,29 @@
-import { Monitor, Camera, Square, FlaskConical } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Plug, Mic, MicOff, Monitor, Camera, Square, FlaskConical } from 'lucide-react'
 import { useAether } from '../context/AetherContext'
+import { startLive } from '../services/geminiLive'
 
 export default function ControlDeck() {
-  const { stream, update } = useAether()
+  const { stream, streamStatus, error, update } = useAether()
+  const live = useRef(null)
+  const streamRef = useRef(stream)
+  const [muted, setMuted] = useState(false)
+  useEffect(() => { streamRef.current = stream }, [stream])
+
+  const toggleLive = async () => {
+    if (streamStatus === 'watching' && live.current) {
+      live.current.close()
+      live.current = null
+      return
+    }
+    try {
+      live.current?.close()
+      setMuted(false)
+      live.current = await startLive({ update, getStream: () => streamRef.current })
+    } catch (err) {
+      update({ streamStatus: 'disconnected', error: err.message })
+    }
+  }
   const stop = (s) => s?.getTracks().forEach((t) => t.stop())
 
   const start = async (source) => {
@@ -32,7 +53,16 @@ export default function ControlDeck() {
 
   const btn = 'glass flex items-center gap-2 px-4 py-2 text-sm hover:bg-white/10'
   return (
-    <footer className="flex justify-center gap-3">
+    <footer className="flex flex-wrap items-center justify-center gap-3">
+      {error && <p className="w-full text-center text-sm text-rose-400">{error}</p>}
+      <button className={btn} onClick={toggleLive} disabled={streamStatus === 'connecting'}>
+        <Plug size={16} />{streamStatus === 'watching' ? 'Disconnect' : 'Connect AI'}
+      </button>
+      {streamStatus === 'watching' && (
+        <button className={btn} onClick={() => { live.current?.setMuted(!muted); setMuted(!muted) }}>
+          {muted ? <MicOff size={16} /> : <Mic size={16} />}{muted ? 'Unmute' : 'Mute'}
+        </button>
+      )}
       <button className={btn} onClick={() => start('screen')}><Monitor size={16} />Share screen</button>
       <button className={btn} onClick={() => start('webcam')}><Camera size={16} />Webcam</button>
       {stream && (

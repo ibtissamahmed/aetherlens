@@ -21,7 +21,7 @@ export default function PatchSandbox() {
 
   const copy = async () => {
     // C++ and Verilog arrive wrapped in <pre>: copy only the code
-    const text = language === 'cpp' || language === 'verilog'
+    const text = (language === 'cpp' || language === 'verilog') && patchedCode.startsWith('<pre')
       ? new DOMParser().parseFromString(patchedCode, 'text/html').body.textContent
       : patchedCode
     await navigator.clipboard.writeText(text)
