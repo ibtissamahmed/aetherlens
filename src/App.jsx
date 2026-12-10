@@ -6,6 +6,12 @@ import NeuralCore from './components/NeuralCore'
 import PatchSandbox from './components/PatchSandbox'
 import ControlDeck from './components/ControlDeck'
 
+const badges = {
+  disconnected: ['WS: DISCONNECTED', 'bg-slate-500'],
+  connecting: ['WS: CONNECTING', 'bg-amber-400 animate-pulse'],
+  watching: ['WS: CONNECTED / PROACTIVE WATCHING', 'bg-emerald-400 animate-pulse'],
+}
+
 function Hud() {
   const { streamStatus, update } = useAether()
   const timers = useRef([])
@@ -31,7 +37,10 @@ function Hud() {
     <div className="flex h-full flex-col gap-3 p-3">
       <header className="flex items-center justify-between px-1">
         <h1 className="text-xl font-semibold">AetherLens</h1>
-        <span className="glass px-3 py-1 text-sm">WS: {streamStatus.toUpperCase()}</span>
+        <span className="glass flex items-center gap-2 px-3 py-1 text-sm">
+          <span className={`h-2 w-2 rounded-full ${(badges[streamStatus] || badges.disconnected)[1]}`} />
+          {(badges[streamStatus] || badges.disconnected)[0]}
+        </span>
       </header>
       <main className="grid min-h-0 flex-1 grid-cols-[42fr_16fr_42fr] gap-3">
         <VisionCanvas />

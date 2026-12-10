@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { useAether } from '../context/AetherContext'
 
 // Simple line diff: shows removed lines first, then the patched code
@@ -28,7 +29,13 @@ export default function PatchSandbox() {
   }
 
   return (
-    <section className="glass grid min-h-0 min-w-0 grid-rows-2 overflow-hidden">
+    <motion.section
+      key={patchedCode}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="glass grid min-h-0 min-w-0 grid-rows-2 overflow-hidden"
+    >
       {isHtml ? (
         <iframe title="Patch preview" sandbox="allow-scripts" srcDoc={patchedCode} className="h-full w-full bg-white" />
       ) : (
@@ -51,6 +58,6 @@ export default function PatchSandbox() {
             : 'No patch yet'}
         </pre>
       </div>
-    </section>
+    </motion.section>
   )
 }
