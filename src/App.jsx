@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import { mockPayloads } from './demos/mockPayloads'
 import { AetherProvider, useAether } from './context/AetherContext'
 import VisionCanvas from './components/VisionCanvas'
 import NeuralCore from './components/NeuralCore'
@@ -5,7 +7,26 @@ import PatchSandbox from './components/PatchSandbox'
 import ControlDeck from './components/ControlDeck'
 
 function Hud() {
-  const { streamStatus } = useAether()
+  const { streamStatus, update } = useAether()
+  const timers = useRef([])
+
+  // Alt+1/2/3: silent stage fail-safe
+  useEffect(() => {
+    const onKey = (e) => {
+      const index = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code)
+      if (!e.altKey || index < 0 || !mockPayloads[index]) return
+      e.preventDefault()
+      timers.current.forEach(clearTimeout)
+      const bargeIn = index === 2
+      update({ ...mockPayloads[index], streamStatus: 'watching', aiSpeakingState: bargeIn ? 'interrupted' : 'speaking' })
+      timers.current = [
+        setTimeout(() => update({ aiSpeakingState: 'speaking' }), 700),
+        setTimeout(() => update({ aiSpeakingState: 'idle' }), 4000),
+      ]
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [update])
   return (
     <div className="flex h-full flex-col gap-3 p-3">
       <header className="flex items-center justify-between px-1">
