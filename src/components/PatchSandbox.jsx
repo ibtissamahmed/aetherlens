@@ -14,12 +14,16 @@ function diff(before, after) {
 const colors = { '+': 'bg-emerald-500/15 text-emerald-300', '-': 'bg-rose-500/15 text-rose-300', ' ': '' }
 
 export default function PatchSandbox() {
-  const { originalCode, patchedCode } = useAether()
+  const { originalCode, patchedCode, diff: patchDiff, language } = useAether()
   const [copied, setCopied] = useState('')
   const isHtml = patchedCode?.trim().startsWith('<')
 
   const copy = async () => {
-    await navigator.clipboard.writeText(patchedCode)
+    // C++ and Verilog arrive wrapped in <pre>: copy only the code
+    const text = language === 'cpp' || language === 'verilog'
+      ? new DOMParser().parseFromString(patchedCode, 'text/html').body.textContent
+      : patchedCode
+    await navigator.clipboard.writeText(text)
     setCopied(patchedCode)
   }
 
@@ -38,7 +42,10 @@ export default function PatchSandbox() {
         </button>
         <pre className="min-h-0 flex-1 overflow-auto px-3 pb-3 text-xs">
           {patchedCode
-            ? diff(originalCode, patchedCode).map((l, i) => (
+            ? (patchDiff
+                ? patchDiff.split('\n').map((l) => ({ type: l[0] in colors ? l[0] : ' ', text: l.slice(2) }))
+                : diff(originalCode, patchedCode)
+              ).map((l, i) => (
                 <div key={i} className={colors[l.type]}>{l.type} {l.text}</div>
               ))
             : 'No patch yet'}

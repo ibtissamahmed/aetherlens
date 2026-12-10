@@ -10,15 +10,15 @@ function Hud() {
   const { streamStatus, update } = useAether()
   const timers = useRef([])
 
-  // Alt+1/2/3: silent stage fail-safe
+  // Alt+1/2/3: silent stage fail-safe, Alt+4: barge-in (mobile layout)
   useEffect(() => {
     const onKey = (e) => {
-      const index = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code)
-      if (!e.altKey || index < 0 || !mockPayloads[index]) return
+      const key = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 'mobile' }[e.code]
+      if (!e.altKey || !mockPayloads[key]) return
       e.preventDefault()
       timers.current.forEach(clearTimeout)
-      const bargeIn = index === 2
-      update({ ...mockPayloads[index], streamStatus: 'watching', aiSpeakingState: bargeIn ? 'interrupted' : 'speaking' })
+      const bargeIn = key === 'mobile'
+      update({ originalCode: '', ...mockPayloads[key], streamStatus: 'watching', aiSpeakingState: bargeIn ? 'interrupted' : 'speaking' })
       timers.current = [
         setTimeout(() => update({ aiSpeakingState: 'speaking' }), 700),
         setTimeout(() => update({ aiSpeakingState: 'idle' }), 4000),

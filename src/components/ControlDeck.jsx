@@ -22,6 +22,8 @@ export default function ControlDeck() {
   const test = () =>
     update({
       streamStatus: 'watching',
+      diff: '',
+      language: 'html',
       aiSpeakingState: 'speaking',
       reticle: { x: 0.3, y: 0.4, w: 0.4, h: 0.2, label: 'Button overlaps total' },
       originalCode: '<p>Total: $40</p>\n<button style="margin-top:-30px">Pay Now</button>',

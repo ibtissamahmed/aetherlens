@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1f6; }
+  .card { width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+  h1 { margin: 0 0 18px; font-size: 22px; }
+  .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+
+  /* ---------- THE BUG ---------- */
+  .summary {
+    display: grid;
+    grid-template-areas: "total";      /* only ONE area defined */
+    margin-top: 20px;
+  }
+  .total { grid-area: total; font-size: 28px; font-weight: 700; }
+  .pay   { grid-area: total;            /* same area as .total -> overlap! */
+           background: #4f46e5; color: #fff; border: 0; border-radius: 10px;
+           padding: 14px 20px; font-size: 16px; cursor: pointer; justify-self: end; }
+  /* ------------------------------- */
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Your Order</h1>
+    <div class="item"><span>Wireless Headphones</span><span>$89.00</span></div>
+    <div class="item"><span>USB-C Cable</span><span>$12.00</span></div>
+    <div class="item"><span>Shipping</span><span>$5.00</span></div>
+    <div class="summary">
+      <div class="total">Total: $106.00</div>
+      <button class="pay">Pay Now</button>
+    </div>
+  </div>
+</body>
+</html>
